@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Master: 統測英語對話攻略戰</title>
+    <!-- 引入 React 和 ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- 引入 Babel 用於解析 JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- 引入 Tailwind CSS 用於樣式 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 FontAwesome 圖標 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Nunito:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Nunito', 'Noto Sans TC', sans-serif;
+            background-color: #f0f2f5;
+            overscroll-behavior: none;
+        }
+
+        /* 自定義捲軸 */
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .typing-dot {
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .speaker-btn {
+            transition: all 0.2s;
+        }
+        .speaker-btn:active {
+            transform: scale(0.9);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // ==========================================
+        // 1. 資料庫 (111-112年 統測英文 第二大題) + 中文翻譯
+        // ==========================================
+        const EXAM_DATA = [
+            // --- 112 學年度 ---
+            {
+                year: 112,
+                id: 11,
+                title: "懷舊烤鴨店",
+                scenario: "Anita 和 Sergio 討論對面的一家餐廳。",
+                speakers: { A: "Anita", B: "Sergio" },
+                dialogue: [
+                    { speaker: "A", text: "There's a famous Chinese restaurant across the road. They serve the best Peking duck." },
+                    { speaker: "B", text: "Yes, I used to go there every week before I moved away from here." },
+                    { speaker: "A", text: "I really want to try their Peking duck." }
+                ],
+                translation: {
+                    dialogue: [
+                        "馬路對面有一家有名的中餐廳。他們有最好吃的北京烤鴨。",
+                        "對啊，在我搬走之前，我每週都會去那裡。",
+                        "我真的很想試試他們的北京烤鴨。"
+                    ],
+                    options: {
+                        A: "離這裡遠嗎？",
+                        B: "真的好吃嗎？",
+                        C: "你有去過那裡嗎？",
+                        D: "你現在還常去那裡嗎？"
+                    }
+                },
+                correctAnswer: "D",
+                options: [
+                    { id: "A", text: "Is it far away from here?" },
+                    { id: "B", text: "Does it really taste good?" },
+                    { id: "C", text: "Have you ever been there?" },
+                    { id: "D", text: "Do you still go there often?" }
+                ],
+                explanation: "Sergio 前面說 'I used to go' (以前常去，暗示現在沒有了)。當 Anita 表達想去時，Sergio 回答 'Once in a long while' (很久才一次)，這是在回答關於「頻率」的問題。",
+                roast: "Sergio 已經搬家了還要被問有沒有常去，這就是遠距離戀愛(?)的痛苦啊。",
+                vocab: ["serve (v. 供應)", "Peking duck (n. 北京烤鴨)", "used to (phr. 過去習慣)", "once in a while (phr. 偶爾)"]
+            },
+            {
+                year: 112,
+                id: 12,
+                title: "租屋熱線",
+                scenario: "Betty 打電話詢問出租公寓。",
+                speakers: { A: "Betty", B: "Manager" },
+                dialogue: [
+                    { speaker: "A", text: "Hello. I'm calling about your ad for the five-room rental apartment. Is it still available?" },
+                    { speaker: "B", text: "Yes, it is." }
+                ],
+                blankSpeaker: "B",
+                followUp: { speaker: "A", text: "Yes. I'd like to. Can you tell me the address?" },
+                translation: {
+                    dialogue: [
+                        "你好。我打來詢問關於五房出租公寓的廣告。還有空房嗎？",
+                        "是的，還有。"
+                    ],
+                    followUp: "好啊，我想要。可以告訴我地址嗎？",
+                    options: {
+                        A: "妳想要來看看嗎？",
+                        B: "妳在哪裡看到廣告的？",
+                        C: "妳想什麼時候來看？",
+                        D: "妳的朋友會跟妳一起來嗎？"
+                    }
+                },
+                correctAnswer: "A",
+                options: [
+                    { id: "A", text: "Would you like to see it?" },
+                    { id: "B", text: "Where did you see the ad?" },
+                    { id: "C", text: "When do you want to see it?" },
+                    { id: "D", text: "Will your friend come with you?" }
+                ],
+                explanation: "Betty 回答 'Yes. I'd like to.' (是的，我想要)。這表示 Manager 提出了一個 Yes/No 的邀請或建議。上下文關於租屋，最合理的邀請是「看房」。",
+                roast: "租房子最怕遇到這種問一句答一句的，Manager 如果不主動約看房，房子什麼時候才租得出去啦！",
+                vocab: ["ad / advertisement (n. 廣告)", "rental (adj. 出租的)", "available (adj. 可用的；有空的)"]
+            },
+            {
+                year: 112,
+                id: 13,
+                title: "電動車焦慮",
+                scenario: "Alex 向業務詢問電動車的里程數。",
+                speakers: { A: "Alex", B: "Sales" },
+                dialogue: [
+                    { speaker: "A", text: "I'm interested in buying an electric car." },
+                    { speaker: "B", text: "Good choice. They cause less pollution, and there are lots of places in the city where you can charge your car." },
+                    { speaker: "A", text: "What if I want to leave the city? How far can I go before I need to charge the car?" }
+                ],
+                translation: {
+                    dialogue: [
+                        "我有興趣買一輛電動車。",
+                        "好選擇。它們造成的汙染較少，而且市區有很多地方可以充電。",
+                        "那如果我想離開市區呢？在需要充電前我可以跑多遠？"
+                    ],
+                    options: {
+                        A: "它已經走太遠了。",
+                        B: "你別無選擇。",
+                        C: "它的續航里程是200公里。",
+                        D: "據我所知，不用收費。"
+                    }
+                },
+                correctAnswer: "C",
+                options: [
+                    { id: "A", text: "It has gone too far." },
+                    { id: "B", text: "You have no choice." },
+                    { id: "C", text: "It has a range of 200 kilometers." },
+                    { id: "D", text: "As far as I know, there's no charge." }
+                ],
+                explanation: "Alex 問的是 'How far' (多遠)，這是關於續航力 (Range) 的問題。只有 (C) 提到了具體的距離。",
+                roast: "業務員表示：別問能跑多遠，問就是你買不買得起。",
+                vocab: ["pollution (n. 汙染)", "charge (v. 充電)", "range (n. 範圍；續航力)"]
+            },
+            {
+                year: 112,
+                id: 14,
+                title: "巴黎炫耀文",
+                scenario: "Jane 和 Roy 聊巴黎旅遊。",
+                speakers: { A: "Jane", B: "Roy" },
+                dialogue: [
+                    { speaker: "A", text: "Guess what I saw during my trip to Paris last month?" },
+                    { speaker: "B", text: "I bet you saw the Eiffel Tower, right?" },
+                    { speaker: "A", text: "Of course I saw that. And I also saw the Mona Lisa." },
+                    { speaker: "B", text: "You mean da Vinci's Mona Lisa? I saw it at the Louvre." }
+                ],
+                translation: {
+                    dialogue: [
+                        "猜猜我上個月去巴黎旅遊時看到了什麼？",
+                        "我打賭妳一定看了艾菲爾鐵塔，對吧？",
+                        "當然有看。而且我還看了蒙娜麗莎。",
+                        "妳是說達文西的蒙娜麗莎？我在羅浮宮看過。"
+                    ],
+                    options: {
+                        A: "不可能！",
+                        B: "沒錯，就是那一幅。",
+                        C: "你真幸運！",
+                        D: "別客氣（或別提了）。"
+                    }
+                },
+                correctAnswer: "B",
+                options: [
+                    { id: "A", text: "No way!" },
+                    { id: "B", text: "That's the one." },
+                    { id: "C", text: "You're lucky!" },
+                    { id: "D", text: "Don't mention it." }
+                ],
+                explanation: "Roy 確認是不是達文西的那幅畫。Jane 應該要確認「沒錯，就是那一幅」。(B) That's the one 是正確的確認用語。",
+                roast: "這兩個人根本在互相凡爾賽（炫耀）。「我看過蒙娜麗莎」「喔～你是說羅浮宮那個？我也看過啊～」",
+                vocab: ["bet (v. 打賭；肯定)", "Louvre (n. 羅浮宮)", "mention (v. 提及)"]
+            },
+            {
+                year: 112,
+                id: 15,
+                title: "柔道男神",
+                scenario: "David 和 Annie 討論楊勇緯。",
+                speakers: { A: "David", B: "Annie" },
+                dialogue: [
+                    { speaker: "A", text: "Do you like watching judo competitions?" },
+                    { speaker: "B", text: "No, not at all. But, I'm a big fan of Drangadrang (Yang Yung-wei)." },
+                    { speaker: "A", text: "Really? You know him?" },
+                    { speaker: "B", text: "He's talented, strong and of course, very cute. He's even won an Olympic medal!" },
+                    { speaker: "A", text: "Wow! You really know him, huh?" }
+                ],
+                translation: {
+                    dialogue: [
+                        "妳喜歡看柔道比賽嗎？",
+                        "不，完全不喜歡。但我是楊勇緯的超級粉絲。",
+                        "真的？妳知道他？",
+                        "他很有才華、強壯，當然還非常可愛。他甚至贏過奧運獎牌！",
+                        "哇！妳真的很懂他耶？"
+                    ],
+                    options: {
+                        A: "妳怎麼認識他的？",
+                        B: "他真正喜歡什麼？",
+                        C: "妳喜歡他哪一點？",
+                        D: "他怎麼知道柔道的？"
+                    }
+                },
+                correctAnswer: "C",
+                options: [
+                    { id: "A", text: "How did you meet him?" },
+                    { id: "B", text: "What does he really like?" },
+                    { id: "C", text: "What do you like about him?" },
+                    { id: "D", text: "How did he know about judo?" }
+                ],
+                explanation: "Annie 在前一句列舉了楊勇緯的優點。這通常是回答「你喜歡他哪一點？」這類的問題。雖然順序上有點倒置，但邏輯上 David 最後這句話是在總結 Annie 的熱情。",
+                roast: "Annie 完全是迷妹模式全開。David 只是問個柔道，直接被安利一波。",
+                vocab: ["competition (n. 比賽)", "talented (adj. 有才華的)", "medal (n. 獎牌)"]
+            },
+            {
+                year: 112,
+                id: 16,
+                title: "求職面試",
+                scenario: "Jimmy 找 Ms. King 應徵工讀。",
+                speakers: { A: "Jimmy", B: "Ms. King" },
+                dialogue: [
+                    { speaker: "A", text: "I need to find a part-time job, Ms. King." },
+                    { speaker: "B", text: "May I know the reason?" },
+                    { speaker: "A", text: "I need to support myself through school." },
+                    { speaker: "B", text: "I see." }
+                ],
+                blankSpeaker: "B",
+                followUp: { speaker: "A", text: "I can type pretty fast." },
+                translation: {
+                    dialogue: [
+                        "金女士，我需要找一份兼職工作。",
+                        "可以請問原因嗎？",
+                        "我需要自己負擔學費生活。",
+                        "我了解了。"
+                    ],
+                    followUp: "我打字蠻快的。",
+                    options: {
+                        A: "你多快需要這份工作？",
+                        B: "你有什麼樣的技能？",
+                        C: "你需要什麼樣的資助？",
+                        D: "你對學校了解多少？"
+                    }
+                },
+                correctAnswer: "B",
+                options: [
+                    { id: "A", text: "How soon do you need the job?" },
+                    { id: "B", text: "What kind of skills do you have?" },
+                    { id: "C", text: "What kind of support do you need?" },
+                    { id: "D", text: "What do you know about the school?" }
+                ],
+                explanation: "Jimmy 的回答是 'I can type pretty fast' (我打字很快)，這是一項技能 (skill)。因此 Ms. King 問的應該是關於技能的問題。",
+                roast: "Jimmy 很懂生存，知道老闆想聽的不是你需要錢，而是你會做什麼。",
+                vocab: ["support (v. 支持；養活)", "skill (n. 技能)", "type (v. 打字)"]
+            },
+            {
+                year: 112,
+                id: 17,
+                title: "尋找教授",
+                scenario: "Jack 打電話到系辦公室找黃博士。",
+                speakers: { A: "Secretary", B: "Jack" },
+                dialogue: [
+                    { speaker: "A", text: "Hello, Dean's office, may I help you?" },
+                    { speaker: "B", text: "Good morning, Sir. I'm looking for Dr. Huang." }
+                ],
+                blankSpeaker: "A",
+                followUp: { speaker: "B", text: "OK. Could you let him know that Jack, his student, would like to make an appointment with him?" },
+                translation: {
+                    dialogue: [
+                        "你好，院長辦公室，有什麼能幫您的嗎？",
+                        "早安，先生。我要找黃博士。"
+                    ],
+                    followUp: "好的。可以請您轉告他，他的學生 Jack 想要跟他預約時間嗎？",
+                    options: {
+                        A: "很抱歉，這裡沒這個人。",
+                        B: "很抱歉，你打錯電話了。",
+                        C: "恐怕他已經不在這裡工作了。",
+                        D: "恐怕他現在不在辦公室。"
+                    }
+                },
+                correctAnswer: "D",
+                options: [
+                    { id: "A", text: "I'm sorry there's no such person here." },
+                    { id: "B", text: "I'm sorry you dialed the wrong number." },
+                    { id: "C", text: "I'm afraid he doesn't work here anymore." },
+                    { id: "D", text: "I'm afraid he's not in the office right now." }
+                ],
+                explanation: "Jack 請求秘書留言 (let him know...)，這暗示黃博士目前「人不在，但還是在這裡工作」。如果是打錯電話或人已離職，就不會留言了。",
+                roast: "典型的「老師不在位子上」SOP。Jack 很有禮貌，這是 B2 學生該學的電話禮儀。",
+                vocab: ["Dean (n. 學院院長)", "appointment (n. 預約)", "dial (v. 撥號)"]
+            },
+            {
+                year: 112,
+                id: 18,
+                title: "芭蕾神童",
+                scenario: "Ms. Lin 讚美 Stella 的表演。",
+                speakers: { A: "Ms. Lin", B: "Ms. Ting" },
+                dialogue: [
+                    { speaker: "A", text: "Ms. Ting, Stella's ballet show yesterday was terrific. She is great." }
+                ],
+                blankSpeaker: "B",
+                followUp: { speaker: "B", text: "Since she was seven." },
+                translation: {
+                    dialogue: [
+                        "丁女士，Stella 昨天的芭蕾舞表演太棒了。她真厲害。"
+                    ],
+                    followUp: "從她七歲開始。",
+                    options: {
+                        A: "她多久練習一次芭蕾？",
+                        B: "她學芭蕾舞多久了？",
+                        C: "大家幾歲開始學芭蕾？",
+                        D: "一場芭蕾舞表演你要付多少錢？"
+                    }
+                },
+                correctAnswer: "B",
+                options: [
+                    { id: "A", text: "How often did she practice ballet?" },
+                    { id: "B", text: "How long has she been learning ballet?" },
+                    { id: "C", text: "How old do people start learning ballet?" },
+                    { id: "D", text: "How much will you pay for a ballet show?" }
+                ],
+                explanation: "Ms. Ting 回答 'Since she was seven' (從七歲開始)。這是一個時間起點，通常回答 'How long...?' (多久了) 的完成式問句。",
+                roast: "其實這段對話邏輯有點怪，Ms. Ting 應該是回答 Ms. Lin 的未顯示問題，但在題目中變成了 Ms. Ting 自問自答？或者是 Ms. Lin 問了被省略的問題。",
+                vocab: ["terrific (adj. 極好的)", "genius (n. 天才)", "practice (v. 練習)"]
+            },
+            {
+                year: 112,
+                id: 19,
+                title: "網友見面",
+                scenario: "Angel 和 Teddy 聊交友軟體(?)",
+                speakers: { A: "Angel", B: "Teddy" },
+                dialogue: [
+                    { speaker: "A", text: "Have you ever met new friends online?" },
+                    { speaker: "B", text: "Yes, I have. We still keep in touch now." },
+                    { speaker: "A", text: "How did you meet them?" }
+                ],
+                translation: {
+                    dialogue: [
+                        "你有在網路上認識過新朋友嗎？",
+                        "有啊。我們現在還有在聯絡。",
+                        "你怎麼認識他們的？"
+                    ],
+                    options: {
+                        A: "我加入了一個線上社團。",
+                        B: "我在學校認識他們的。",
+                        C: "他們在街上認識了新朋友。",
+                        D: "他們昨晚打給我。"
+                    }
+                },
+                correctAnswer: "A",
+                options: [
+                    { id: "A", text: "I joined an online group." },
+                    { id: "B", text: "I met them at school." },
+                    { id: "C", text: "They met new friends on the street." },
+                    { id: "D", text: "They called me last night." }
+                ],
+                explanation: "題目問 'How did you meet them?' (怎麼認識的？) 且情境是 Online。選項 (A) 加入線上社團最符合邏輯。",
+                roast: "Teddy 運氣不錯，網路上認識的居然還有在聯絡，通常不都是詐騙集團嗎？",
+                vocab: ["keep in touch (phr. 保持聯絡)", "online group (n. 線上社團)"]
+            },
+            // --- 111 學年度 ---
+            {
+                year: 111,
+                id: 11,
+                title: "父子烤蛋糕",
+                scenario: "爸爸和兒子準備烤蛋糕。",
+                speakers: { A: "Father", B: "Son" },
+                dialogue: [
+                    { speaker: "A", text: "OK! We are ready to start baking a cake. We need to find some things first." },
+                    { speaker: "B", text: "So, what should I get?" },
+                    { speaker: "A", text: "Well, __________" }
+                ],
+                blankSpeaker: "A",
+                followUp: { speaker: "B", text: "Oh! Sorry, I drank the whole bottle yesterday!" },
+                translation: {
+                    dialogue: [
+                        "好了！我們要開始烤蛋糕了。我們得先找些材料。",
+                        "那，我要拿什麼？",
+                        "這個嘛，__________"
+                    ],
+                    followUp: "喔！抱歉，我昨天把整瓶都喝光了！",
+                    options: {
+                        A: "蛋糕正在烤了。",
+                        B: "我需要兩杯牛奶。",
+                        C: "去幫我拿些麵粉。",
+                        D: "我們需要50克奶油。"
+                    }
+                },
+                correctAnswer: "B",
+                options: [
+                    { id: "A", text: "the cake is baking now." },
+                    { id: "B", text: "I need two cups of milk." },
+                    { id: "C", text: "go get some flour for me." },
+                    { id: "D", text: "we need 50 grams of butter." }
+                ],
+                explanation: "兒子道歉說 'drank the whole bottle' (喝光整瓶)。選項中只有 (B) 牛奶 是用喝的且裝在瓶子裡。麵粉和奶油不會用喝的。",
+                roast: "這兒子太狠了，昨天喝光整瓶牛奶都不補貨，今天還想吃蛋糕？",
+                vocab: ["bake (v. 烘烤)", "flour (n. 麵粉)", "butter (n. 奶油)"]
+            },
+            {
+                year: 111,
+                id: 12,
+                title: "阿嬤有一種餓",
+                scenario: "Judy 怕 Tina 餓。",
+                speakers: { A: "Judy", B: "Tina" },
+                dialogue: [
+                    { speaker: "A", text: "OK, here's your tea. But no snacks, as you wanted." },
+                    { speaker: "B", text: "Oh, thanks." },
+                    { speaker: "A", text: "__________ I have some homemade cookies left. My mom made them." }
+                ],
+                blankSpeaker: "A",
+                followUp: { speaker: "B", text: "Oh, no thanks. I'm fine. I'm really full." },
+                translation: {
+                    dialogue: [
+                        "好，這是妳的茶。照妳的要求，沒有點心。",
+                        "喔，謝啦。",
+                        "__________ 我還有剩一些手工餅乾。我媽做的。"
+                    ],
+                    followUp: "喔，不用了謝謝。我很好，我真的很飽。",
+                    options: {
+                        A: "妳確定我不能吃任何餅乾嗎？",
+                        B: "妳知道妳不該吃太多嗎？",
+                        C: "妳確定妳不想吃點什麼嗎？",
+                        D: "妳知道妳該買點東西給我嗎？"
+                    }
+                },
+                correctAnswer: "C",
+                options: [
+                    { id: "A", text: "Are you sure I cannot eat any cookies?" },
+                    { id: "B", text: "Do you know you shouldn't eat too much?" },
+                    { id: "C", text: "Are you sure you don't want anything to eat?" },
+                    { id: "D", text: "Do you know you should buy something for me?" }
+                ],
+                explanation: "Judy 在推銷餅乾，Tina 拒絕。Judy 應該是在做最後確認 'Are you sure...?' (你確定不吃嗎？)。",
+                roast: "這就是典型的「有一種餓叫朋友覺得你餓」。Tina 說不要 snacks，Judy 硬要推銷 cookies。",
+                vocab: ["snack (n. 點心)", "homemade (adj. 自製的)", "full (adj. 飽的)"]
+            },
+            {
+                year: 111,
+                id: 13,
+                title: "VR 初體驗",
+                scenario: "Ann 和 Ken 在電腦展。",
+                speakers: { A: "Ann", B: "Ken" },
+                dialogue: [
+                    { speaker: "A", text: "What do you want to see at the computer exhibition?" },
+                    { speaker: "B", text: "I want to find the booth that has the virtual reality setup." },
+                    { speaker: "A", text: "Virtual reality? __________" }
+                ],
+                blankSpeaker: "A",
+                followUp: { speaker: "B", text: "You have to put on a headset, and when the game is turned on, you feel like you are actually in the game." },
+                translation: {
+                    dialogue: [
+                        "你在電腦展想看什麼？",
+                        "我想找有虛擬實境設備的攤位。",
+                        "虛擬實境？__________"
+                    ],
+                    followUp: "你必須戴上頭戴式裝置，當遊戲開始時，你會覺得自己真的在遊戲裡面。",
+                    options: {
+                        A: "它是怎麼運作的？",
+                        B: "你看見了什麼？",
+                        C: "它是何時設立的？",
+                        D: "你去過哪裡？"
+                    }
+                },
+                correctAnswer: "A",
+                options: [
+                    { id: "A", text: "How does it work?" },
+                    { id: "B", text: "What did you see?" },
+                    { id: "C", text: "When was it set up?" },
+                    { id: "D", text: "Where have you been?" }
+                ],
+                explanation: "Ken 的回答是在解釋 VR 的運作方式 (put on headset, feel like...)。所以 Ann 應該是問原理 'How does it work?'。",
+                roast: "Ann 這個問題問得好，現在元宇宙都退燒了，VR 還有人在玩嗎？(誤)",
+                vocab: ["exhibition (n. 展覽)", "booth (n. 攤位)", "headset (n. 頭戴式裝置)"]
+            },
+            {
+                year: 111,
+                id: 14,
+                title: "慢跑特訓",
+                scenario: "Ted 鼓勵 Sue 再跑一圈。",
+                speakers: { A: "Ted", B: "Sue" },
+                dialogue: [
+                    { speaker: "A", text: "Do you want to jog around the track one more time?" },
+                    { speaker: "B", text: "Sure, I think I can make it." },
+                    { speaker: "A", text: "If you're tired, you can wait here for me. I know you haven't been jogging for a while. Come on, let's go." }
+                ],
+                translation: {
+                    dialogue: [
+                        "妳想再繞跑道跑一圈嗎？",
+                        "好啊，我想我可以。",
+                        "如果妳累了，可以在這裡等我。我知道妳有一陣子沒慢跑了。來吧，走囉。"
+                    ],
+                    options: {
+                        A: "別擔心我。",
+                        B: "請掩蓋你的蹤跡。",
+                        C: "不，我會在這裡等。",
+                        D: "是的，你跑得很累。"
+                    }
+                },
+                correctAnswer: "A",
+                options: [
+                    { id: "A", text: "Don't worry about me." },
+                    { id: "B", text: "Please cover your tracks." },
+                    { id: "C", text: "No, I'll be waiting here." },
+                    { id: "D", text: "Yes, you're tired of jogging." }
+                ],
+                explanation: "Sue 前面已經說 'Sure, I can make it' (我可以)。Ted 雖然擔心叫她休息，但 Sue 既然決定要跑，應該會叫 Ted 別擔心。(A) 最符合這種「逞強/自信」的語氣。",
+                roast: "Ted 很囉唆耶，人家 Sue 都說可以了，還在那邊碎碎念。Sue 心裡 OS: 快跑啦廢話好多。",
+                vocab: ["track (n. 跑道)", "make it (phr. 成功做到)", "cover one's tracks (phr. 掩蓋蹤跡)"]
+            },
+            {
+                year: 111,
+                id: 15,
+                title: "旅行社諮詢",
+                scenario: "Alice 詢問旅遊行程。",
+                speakers: { A: "Tour agent", B: "Alice" },
+                dialogue: [
+                    { speaker: "A", text: "Welcome to Fun Travel, ma'am. My name is Willy. How may I help you?" },
+                    { speaker: "B", text: "I'm here to get more information about your travel special." },
+                    { speaker: "A", text: "Good. __________" }
+                ],
+                blankSpeaker: "A",
+                followUp: { speaker: "B", text: "I'd like to go in June, I think." },
+                translation: {
+                    dialogue: [
+                        "歡迎光臨趣旅遊，女士。我叫 Willy。有什麼能為您服務的？",
+                        "我來這裡是想了解更多關於你們旅遊特惠的資訊。",
+                        "好的。__________"
+                    ],
+                    followUp: "我想我大概六月想去。",
+                    options: {
+                        A: "妳想看什麼？",
+                        B: "妳計畫何時去旅遊？",
+                        C: "六月的天氣如何？",
+                        D: "妳想要去哪裡？"
+                    }
+                },
+                correctAnswer: "B",
+                options: [
+                    { id: "A", text: "What do you want to see?" },
+                    { id: "B", text: "When do you plan to travel?" },
+                    { id: "C", text: "How is the weather in June?" },
+                    { id: "D", text: "Where would you like to go?" }
+                ],
+                explanation: "Alice 回答 'in June' (六月)。這是在回答時間，所以 Agent 一定是問 'When'。",
+                roast: "Willy 業務做得不錯，直球對決先問時間，這樣才能報價嘛。",
+                vocab: ["information (n. 資訊)", "special (n. 特價活動/特餐)", "plan (v. 計畫)"]
+            },
+            {
+                year: 111,
+                id: 17,
+                title: "銀行貸款",
+                scenario: "Simon 詢問貸款部門位置。",
+                speakers: { A: "Bank clerk", B: "Simon" },
+                dialogue: [
+                    { speaker: "A", text: "May I help you?" },
+                    { speaker: "B", text: "Yes, where should I go to ask for a loan?" },
+                    { speaker: "A", text: "__________ He's on the second floor." }
+                ],
+                blankSpeaker: "A",
+                followUp: { speaker: "B", text: "Thank you." },
+                translation: {
+                    dialogue: [
+                        "需要幫忙嗎？",
+                        "是的，我要去哪裡申請貸款？",
+                        "__________ 他在二樓。"
+                    ],
+                    followUp: "謝謝。",
+                    options: {
+                        A: "你打算借多少？",
+                        B: "明年的利率是多少？",
+                        C: "恐怕我們今年不提供任何貸款。",
+                        D: "貸款部門的經理可以幫你。"
+                    }
+                },
+                correctAnswer: "D",
+                options: [
+                    { id: "A", text: "How much do you plan to ask for?" },
+                    { id: "B", text: "What is the interest rate next year?" },
+                    { id: "C", text: "I'm afraid that we don't offer any loans this year." },
+                    { id: "D", text: "The manager in the loan department can help you." }
+                ],
+                explanation: "行員回答 'He's on the second floor' (他在二樓)。這裡的 He 必須指代某個人。選項 (D) 提到了 'The manager' (經理)，符合 He 的指稱。",
+                roast: "去銀行最怕遇到這種，問在哪裡，結果還要先跟你推銷一堆方案才肯告訴你在二樓。",
+                vocab: ["loan (n. 貸款)", "interest rate (n. 利率)", "department (n. 部門)"]
+            },
+            {
+                year: 111,
+                id: 18,
+                title: "租屋選擇",
+                scenario: "夫妻討論要租哪間公寓。",
+                speakers: { A: "Wife", B: "Husband" },
+                dialogue: [
+                    { speaker: "A", text: "So, which apartment do you like?" },
+                    { speaker: "B", text: "I like the one near the post office. The best thing is it has a free parking space." },
+                    { speaker: "A", text: "__________ I think the one near the train station is better. We can take the train to the office. And the rent is a lot cheaper!" }
+                ],
+                translation: {
+                    dialogue: [
+                        "所以，你喜歡哪一間公寓？",
+                        "我喜歡郵局附近那間。最棒的是它有一個免費停車位。",
+                        "__________ 我覺得火車站附近那間比較好。我們可以搭火車去辦公室。而且租金便宜多了！"
+                    ],
+                    options: {
+                        A: "我們可以在公園休息。",
+                        B: "但我們沒有車啊。",
+                        C: "那是最好的選擇。",
+                        D: "但在那裡停車不便宜。"
+                    }
+                },
+                correctAnswer: "B",
+                options: [
+                    { id: "A", text: "We can rest in the park." },
+                    { id: "B", text: "But we don't have a car." },
+                    { id: "C", text: "It's the best choice to make." },
+                    { id: "D", text: "But it's not cheap to park there." }
+                ],
+                explanation: "丈夫喜歡有停車位的。妻子反駁並提議搭火車通勤。最強的反駁理由就是 (B) 我們根本沒有車，要停車位幹嘛？",
+                roast: "老公你是想買車想瘋了嗎？連車都沒有就在看停車位，被老婆無情吐槽。",
+                vocab: ["parking space (n. 停車位)", "rent (n. 租金)", "cheap (adj. 便宜的)"]
+            },
+            {
+                year: 111,
+                id: 19,
+                title: "耍廢假期",
+                scenario: "Tim 和 Kelly 討論喜歡的假期類型。",
+                speakers: { A: "Tim", B: "Kelly" },
+                dialogue: [
+                    { speaker: "A", text: "What kind of vacation do you like the best?" },
+                    { speaker: "B", text: "__________ I'm dog-tired. I need a break! I just want to go to the beach, and do absolutely nothing." }
+                ],
+                translation: {
+                    dialogue: [
+                        "你最喜歡哪種假期？",
+                        "__________ 我累得像狗一樣。我需要休息！我只想去海邊，然後什麼事都不要做。"
+                    ],
+                    options: {
+                        A: "當然是懶人假期。",
+                        B: "購物假期很棒。",
+                        C: "我喜歡去出差。",
+                        D: "我喜歡工作存錢。"
+                    }
+                },
+                correctAnswer: "A",
+                options: [
+                    { id: "A", text: "A lazy vacation, of course." },
+                    { id: "B", text: "A shopping vacation is great." },
+                    { id: "C", text: "I like to go on business trips." },
+                    { id: "D", text: "I like to work and save money." }
+                ],
+                explanation: "Kelly 說只想去海邊 'do absolutely nothing' (什麼都不做)。這就是標準的 (A) Lazy vacation。",
+                roast: "Kelly 說出了所有社畜的心聲。什麼都不做才是最奢侈的假期啊！",
+                vocab: ["dog-tired (adj. 累得像狗一樣/極累)", "break (n. 休息)", "absolutely (adv. 完全地)"]
+            },
+            {
+                year: 111,
+                id: 20,
+                title: "改期訂位",
+                scenario: "Mr. White 打電話給牛排館改時間。",
+                speakers: { A: "Manager", B: "Mr. White" },
+                dialogue: [
+                    { speaker: "A", text: "Lin's steak house. How may I help you?" },
+                    { speaker: "B", text: "Hi, __________" },
+                    { speaker: "A", text: "Just a minute... Yes, I have your booking here. It's 6:30 p.m." }
+                ],
+                translation: {
+                    dialogue: [
+                        "林家牛排館。有什麼能為您服務的？",
+                        "嗨，__________",
+                        "稍等一下... 有的，我有看到您的訂位。是晚上6:30。"
+                    ],
+                    options: {
+                        A: "我聽說你們剛更新了菜單。",
+                        B: "我只想確認你們這週五有沒有營業。",
+                        C: "我想要訂一桌兩人靠窗的位置。",
+                        D: "我有用 James White 的名字預約今晚。"
+                    }
+                },
+                correctAnswer: "D",
+                options: [
+                    { id: "A", text: "I heard that you've just updated the menu." },
+                    { id: "B", text: "I just want to check if you are open this Friday." },
+                    { id: "C", text: "I'd like to book a table for two by the window." },
+                    { id: "D", text: "I made a reservation under James White tonight." }
+                ],
+                explanation: "Manager 查了一下說 'have your booking here' (找到你的訂位了)。表示 Mr. White 第一句話是表明身分或查訂位。(D) 提到訂位大名，最符合邏輯。",
+                roast: "Mr. White 運氣不錯，通常熱門牛排館要改期都會被說「抱歉我們都滿了喔」。",
+                vocab: ["reservation (n. 預約)", "delay (v. 延遲)", "menu (n. 菜單)"]
+            }
+        ];
+
+        // ADD UNIQUE IDs TO PREVENT REACT KEY WARNINGS
+        EXAM_DATA.forEach(q => {
+            q.uid = `${q.year}_${q.id}`;
+        });
+
+        // ==========================================
+        // 2. 核心元件
+        // ==========================================
+
+        const { useState, useEffect, useRef } = React;
+
+        // 語音合成 Hook
+        const useTTS = () => {
+            const speak = (text, lang = 'en-US', rate = 1.0) => {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = lang;
+                utterance.rate = rate; // 語速
+                
+                const voices = window.speechSynthesis.getVoices();
+                window.speechSynthesis.speak(utterance);
+            };
+            return { speak };
+        };
+
+        // 按鈕元件
+        const Button = ({ children, onClick, className, variant = 'primary', disabled = false }) => {
+            const variants = {
+                primary: "bg-blue-600 hover:bg-blue-700 text-white shadow-md",
+                secondary: "bg-gray-200 hover:bg-gray-300 text-gray-800",
+                success: "bg-green-500 hover:bg-green-600 text-white",
+                danger: "bg-red-500 hover:bg-red-600 text-white",
+                outline: "border-2 border-blue-600 text-blue-600 hover:bg-blue-50"
+            };
+            
+            return (
+                <button 
+                    onClick={onClick} 
+                    disabled={disabled}
+                    className={`px-4 py-2 rounded-xl font-bold transition-all transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed ${variants[variant]} ${className}`}
+                >
+                    {children}
+                </button>
+            );
+        };
+
+        // 聊天氣泡元件
+        const ChatBubble = ({ text, speaker, isUser, isSystem, onPlayAudio }) => {
+            if (isSystem) {
+                return (
+                    <div className="flex justify-center my-4">
+                        <span className="bg-gray-200 text-gray-600 text-xs px-3 py-1 rounded-full shadow-sm">
+                            {text}
+                        </span>
+                    </div>
+                );
+            }
+
+            return (
+                <div className={`flex flex-col ${isUser ? 'items-end' : 'items-start'} mb-4 fade-in-up group`}>
+                    <div className="flex items-center mb-1">
+                        <span className="text-xs text-gray-500 mx-2">{speaker}</span>
+                    </div>
+                    
+                    <div className="flex items-end">
+                        {/* 對方發言 */}
+                        {!isUser && (
+                            <>
+                                <div className={`max-w-[80%] px-4 py-3 rounded-2xl shadow-sm text-md leading-relaxed bg-white text-gray-800 border border-gray-100 rounded-tl-none`}>
+                                    {text}
+                                </div>
+                                <button 
+                                    onClick={() => onPlayAudio(text)}
+                                    className="ml-2 w-8 h-8 rounded-full bg-gray-100 text-gray-500 hover:bg-blue-100 hover:text-blue-600 flex items-center justify-center transition-colors speaker-btn"
+                                    title="Listen"
+                                >
+                                    <i className="fas fa-volume-up text-sm"></i>
+                                </button>
+                            </>
+                        )}
+
+                        {/* 用戶發言 */}
+                        {isUser && (
+                            <>
+                                <button 
+                                    onClick={() => onPlayAudio(text)}
+                                    className="mr-2 w-8 h-8 rounded-full bg-blue-500 text-white hover:bg-blue-400 flex items-center justify-center transition-colors speaker-btn opacity-50 hover:opacity-100"
+                                    title="Listen"
+                                >
+                                    <i className="fas fa-volume-up text-sm"></i>
+                                </button>
+                                <div className={`max-w-[80%] px-4 py-3 rounded-2xl shadow-sm text-md leading-relaxed bg-blue-600 text-white rounded-tr-none`}>
+                                    {text}
+                                </div>
+                            </>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        // 錯題卡片元件
+        const ReviewCard = ({ question, userWrongIndex }) => {
+            const [showTranslation, setShowTranslation] = useState(false);
+            
+            return (
+                <div className="bg-white p-4 rounded-xl border border-red-100 shadow-sm mb-4">
+                    <div className="flex justify-between items-start mb-2">
+                        <span className="bg-red-100 text-red-600 text-xs px-2 py-1 rounded font-bold">Q{question.id} ({question.year})</span>
+                        <button 
+                            onClick={() => setShowTranslation(!showTranslation)}
+                            className="text-xs text-blue-500 font-bold hover:underline"
+                        >
+                            {showTranslation ? 'Hide Chinese' : 'Show Chinese'}
+                        </button>
+                    </div>
+                    
+                    {/* 對話回顧 */}
+                    <div className="space-y-2 mb-4 bg-gray-50 p-3 rounded-lg text-sm">
+                        {question.dialogue.map((line, i) => (
+                            <div key={i} className="mb-2 border-b border-gray-200 pb-2 last:border-0 last:pb-0">
+                                <p className="font-semibold text-gray-700"><span className="text-gray-400 mr-2">{question.speakers[line.speaker]}:</span>{line.text}</p>
+                                {showTranslation && (
+                                    <p className="text-gray-500 mt-1 text-xs pl-8">{question.translation.dialogue[i]}</p>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                    
+                    {/* 選項檢討 */}
+                    <div className="text-sm">
+                        <p className="font-bold text-gray-700 mb-2">Options:</p>
+                        {question.options.map((opt) => {
+                            const isCorrect = opt.id === question.correctAnswer;
+                            // 這裡我們沒有紀錄使用者具體選了哪個錯的，但我們可以標示正確答案
+                            // 為了更細緻的體驗，可以在 handleAnswer 紀錄 userChoice
+                            return (
+                                <div key={opt.id} className={`p-2 rounded mb-1 ${isCorrect ? 'bg-green-100 border border-green-200' : 'opacity-60'}`}>
+                                    <div className="flex items-center">
+                                        <span className={`w-5 h-5 flex items-center justify-center rounded-full text-xs mr-2 font-bold ${isCorrect ? 'bg-green-500 text-white' : 'bg-gray-200'}`}>
+                                            {opt.id}
+                                        </span>
+                                        <span className={isCorrect ? 'text-green-800 font-semibold' : ''}>{opt.text}</span>
+                                        {isCorrect && <i className="fas fa-check ml-auto text-green-600"></i>}
+                                    </div>
+                                    {showTranslation && (
+                                        <p className="text-xs text-gray-500 mt-1 pl-7">{question.translation.options[opt.id]}</p>
+                                    )}
+                                </div>
+                            )
+                        })}
+                    </div>
+                </div>
+            );
+        };
+
+        // 主應用程式
+        const App = () => {
+            const [studentName, setStudentName] = useState('');
+            const [gameState, setGameState] = useState('welcome');
+            const [currentQIndex, setCurrentQIndex] = useState(0);
+            const [chatHistory, setChatHistory] = useState([]);
+            const [currentOptions, setCurrentOptions] = useState([]);
+            const [score, setScore] = useState(0);
+            const [hearts, setHearts] = useState(3);
+            const [feedback, setFeedback] = useState(null);
+            const [isTyping, setIsTyping] = useState(false);
+            const [showHints, setShowHints] = useState(false);
+            const [isOptionsMinimized, setIsOptionsMinimized] = useState(false);
+            const [wrongQuestionIds, setWrongQuestionIds] = useState([]); // 紀錄錯題UID
+            
+            const { speak } = useTTS();
+            const bottomRef = useRef(null);
+
+            const currentQuestion = EXAM_DATA[currentQIndex];
+
+            useEffect(() => {
+                const timeoutId = setTimeout(() => {
+                    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+                }, 100);
+                return () => clearTimeout(timeoutId);
+            }, [chatHistory, isTyping, feedback, currentOptions, isOptionsMinimized]);
+
+            useEffect(() => {
+                if (currentOptions.length > 0) {
+                    setIsOptionsMinimized(false);
+                }
+            }, [currentOptions]);
+
+            const startGame = () => {
+                if (!studentName.trim()) {
+                    alert("Please enter your name first!");
+                    return;
+                }
+                setGameState('playing');
+                setScore(0);
+                setHearts(3);
+                setCurrentQIndex(0);
+                setWrongQuestionIds([]); // 重置錯題
+                loadQuestion(0);
+                speak("", 'en-US'); 
+            };
+
+            const loadQuestion = async (index) => {
+                const q = EXAM_DATA[index];
+                setChatHistory([{ type: 'system', text: `Question ${index + 1} / ${EXAM_DATA.length}` }]);
+                setFeedback(null);
+                setCurrentOptions([]);
+                setShowHints(false);
+
+                for (let i = 0; i < q.dialogue.length; i++) {
+                    const line = q.dialogue[i];
+                    setIsTyping(true);
+                    await new Promise(r => setTimeout(r, 400 + line.text.length * 10)); 
+                    
+                    setIsTyping(false);
+                    setChatHistory(prev => [...prev, { ...line, isUser: false }]);
+                }
+
+                await new Promise(r => setTimeout(r, 300));
+                setCurrentOptions(q.options);
+            };
+
+            const handleAnswer = (optionId) => {
+                const q = currentQuestion;
+                const selectedOption = q.options.find(o => o.id === optionId);
+                const isCorrect = optionId === q.correctAnswer;
+
+                setChatHistory(prev => [...prev, { 
+                    speaker: "You", 
+                    text: selectedOption.text, 
+                    isUser: true 
+                }]);
+
+                if (isCorrect) {
+                    speak(selectedOption.text); 
+                    setScore(s => s + 10);
+                    setFeedback({
+                        type: 'success',
+                        msg: 'Correct! ✅',
+                        explanation: q.explanation,
+                        roast: q.roast
+                    });
+                    
+                    if (q.followUp) {
+                        setTimeout(() => {
+                            setChatHistory(prev => [...prev, { ...q.followUp, isUser: false }]);
+                        }, 800);
+                    }
+
+                } else {
+                    setHearts(h => h - 1);
+                    // 紀錄錯題 (使用 UID)
+                    setWrongQuestionIds(prev => {
+                        if (!prev.includes(q.uid)) return [...prev, q.uid];
+                        return prev;
+                    });
+
+                    setFeedback({
+                        type: 'error',
+                        msg: 'Oops! ❌',
+                        explanation: '這回答在語境上有點怪怪的喔，再試試看！',
+                        roast: '對方已讀不回...'
+                    });
+                }
+                setCurrentOptions([]);
+            };
+
+            const nextQuestion = () => {
+                if (currentQIndex < EXAM_DATA.length - 1) {
+                    if (hearts === 0) setHearts(3);
+                    setCurrentQIndex(prev => prev + 1);
+                    loadQuestion(currentQIndex + 1);
+                } else {
+                    setGameState('result');
+                }
+            };
+
+            if (gameState === 'welcome') {
+                return (
+                    <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-gradient-to-br from-blue-500 to-purple-600 text-white">
+                        <div className="bg-white/10 backdrop-blur-md p-8 rounded-3xl shadow-2xl text-center max-w-md w-full border border-white/20">
+                            <i className="fas fa-comments text-6xl mb-6 text-yellow-300 animate-bounce"></i>
+                            <h1 className="text-4xl font-black mb-2 tracking-tight">Chat Master</h1>
+                            <p className="text-xl opacity-90 mb-6 font-light">統測英語對話攻略戰</p>
+                            
+                            {/* 新增姓名輸入 */}
+                            <div className="mb-6">
+                                <label className="block text-left text-sm font-bold mb-2 ml-1">Student Name</label>
+                                <input 
+                                    type="text" 
+                                    value={studentName}
+                                    onChange={(e) => setStudentName(e.target.value)}
+                                    placeholder="Enter your name / 輸入你的名字"
+                                    className="w-full px-4 py-3 rounded-xl bg-white/20 border border-white/30 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-yellow-400 text-center text-lg"
+                                />
+                            </div>
+                            
+                            <div className="text-left bg-black/20 p-4 rounded-xl mb-8 text-sm space-y-2">
+                                <p><i className="fas fa-hand-pointer w-6"></i> 點擊對話旁的喇叭播放語音</p>
+                                <p><i className="fas fa-eye w-6"></i> 選項擋住時可點擊收合</p>
+                            </div>
+
+                            <Button onClick={startGame} className="w-full text-lg py-4 bg-yellow-400 hover:bg-yellow-300 text-blue-900 shadow-xl transform transition hover:scale-105">
+                                START GAME <i className="fas fa-play ml-2"></i>
+                            </Button>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (gameState === 'result') {
+                // 使用 UID 過濾錯題
+                const wrongQuestions = EXAM_DATA.filter(q => wrongQuestionIds.includes(q.uid));
+
+                return (
+                    <div className="min-h-screen flex flex-col items-center p-6 bg-white text-gray-800">
+                        <div className="max-w-md w-full text-center">
+                            <h2 className="text-3xl font-bold mb-1 text-blue-600">Mission Complete!</h2>
+                            <p className="text-xl font-medium mb-6 text-gray-600">Hi, {studentName}!</p>
+                            
+                            <div className="text-6xl font-black mb-2 text-yellow-500">{score}</div>
+                            <p className="text-gray-500 mb-8">Total Score</p>
+                            
+                            <div className="grid grid-cols-2 gap-4 mb-8">
+                                <div className="bg-gray-100 p-4 rounded-2xl">
+                                    <div className="text-2xl font-bold text-gray-700">{Math.round((score / (EXAM_DATA.length * 10)) * 100)}%</div>
+                                    <div className="text-xs text-gray-500">Accuracy</div>
+                                </div>
+                                <div className="bg-gray-100 p-4 rounded-2xl">
+                                    <div className="text-2xl font-bold text-gray-700">{wrongQuestions.length}</div>
+                                    <div className="text-xs text-gray-500">Mistakes</div>
+                                </div>
+                            </div>
+                            
+                            {/* 錯題複習區 */}
+                            {wrongQuestions.length > 0 && (
+                                <div className="mb-8 text-left">
+                                    <h3 className="text-lg font-bold text-gray-800 mb-4 border-l-4 border-red-500 pl-3">Mistake Review ({wrongQuestions.length})</h3>
+                                    {wrongQuestions.map((q) => (
+                                        <ReviewCard key={q.uid} question={q} />
+                                    ))}
+                                </div>
+                            )}
+
+                            {wrongQuestions.length === 0 && (
+                                <div className="mb-8 p-6 bg-green-50 rounded-xl text-green-700 font-bold border border-green-200">
+                                    Perfect Score! 🎉 你太強啦！
+                                </div>
+                            )}
+
+                            <Button onClick={() => window.location.reload()} className="w-full">
+                                Play Again <i className="fas fa-redo ml-2"></i>
+                            </Button>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="h-screen flex flex-col max-w-md mx-auto bg-white shadow-2xl overflow-hidden relative">
+                    <header className="bg-white/90 backdrop-blur-sm p-4 border-b flex justify-between items-center sticky top-0 z-10 shadow-sm shrink-0">
+                        <div className="flex items-center">
+                            <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-400 to-blue-600 flex items-center justify-center text-white font-bold mr-3 shadow-md">
+                                {currentQuestion.speakers.B.charAt(0)}
+                            </div>
+                            <div>
+                                <h2 className="font-bold text-gray-800">{currentQuestion.speakers.B}</h2>
+                                <p className="text-xs text-green-500 flex items-center">
+                                    <span className="w-2 h-2 bg-green-500 rounded-full mr-1 animate-pulse"></span> Online
+                                </p>
+                            </div>
+                        </div>
+                        <div className="flex space-x-2">
+                            <div className="flex items-center bg-red-50 px-2 py-1 rounded-lg">
+                                <i className="fas fa-heart text-red-500 mr-1 animate-pulse"></i>
+                                <span className="font-bold text-red-600">{hearts}</span>
+                            </div>
+                            <div className="flex items-center bg-yellow-50 px-2 py-1 rounded-lg">
+                                <i className="fas fa-star text-yellow-500 mr-1"></i>
+                                <span className="font-bold text-yellow-600">{score}</span>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Chat Area */}
+                    <div className="flex-1 overflow-y-auto p-4 bg-gray-50 scrollbar-hide pb-20">
+                        <div className="text-center text-xs text-gray-400 mb-4 my-2">
+                            {currentQuestion.year}年 - {currentQuestion.title}
+                            <br/>
+                            <span className="italic">{currentQuestion.scenario}</span>
+                        </div>
+                        
+                        {chatHistory.map((msg, idx) => (
+                            <ChatBubble 
+                                key={idx} 
+                                text={msg.text} 
+                                speaker={msg.isUser ? "You" : (currentQuestion.speakers[msg.speaker] || msg.speaker)} 
+                                isUser={msg.isUser} 
+                                isSystem={msg.type === 'system'}
+                                onPlayAudio={speak}
+                            />
+                        ))}
+                        
+                        {isTyping && (
+                            <div className="flex items-center space-x-1 ml-2 mb-4 bg-gray-200 w-16 px-3 py-3 rounded-2xl rounded-tl-none">
+                                <div className="w-2 h-2 bg-gray-500 rounded-full typing-dot"></div>
+                                <div className="w-2 h-2 bg-gray-500 rounded-full typing-dot"></div>
+                                <div className="w-2 h-2 bg-gray-500 rounded-full typing-dot"></div>
+                            </div>
+                        )}
+                        <div ref={bottomRef}></div>
+                    </div>
+
+                    {feedback && (
+                        <div className={`p-4 ${feedback.type === 'success' ? 'bg-green-50' : 'bg-red-50'} border-t animate-in fade-in slide-in-from-bottom-4`}>
+                            <div className="flex items-start mb-2">
+                                <div className={`text-2xl mr-3 ${feedback.type === 'success' ? 'text-green-500' : 'text-red-500'}`}>
+                                    <i className={`fas ${feedback.type === 'success' ? 'fa-check-circle' : 'fa-times-circle'}`}></i>
+                                </div>
+                                <div>
+                                    <h3 className={`font-bold ${feedback.type === 'success' ? 'text-green-800' : 'text-red-800'}`}>{feedback.msg}</h3>
+                                    <p className="text-sm text-gray-600 mt-1">{feedback.explanation}</p>
+                                </div>
+                            </div>
+                            
+                            {feedback.roast && (
+                                <div className="mt-2 bg-white/50 p-2 rounded-lg border-l-4 border-purple-500">
+                                    <p className="text-xs text-purple-800 italic">
+                                        <i className="fas fa-comment-dots mr-1"></i> 
+                                        {feedback.roast}
+                                    </p>
+                                </div>
+                            )}
+
+                            <Button onClick={nextQuestion} className="w-full mt-3 shadow-none">
+                                {currentQIndex < EXAM_DATA.length - 1 ? 'Next Topic' : 'Finish'} <i className="fas fa-arrow-right"></i>
+                            </Button>
+                        </div>
+                    )}
+
+                    {!feedback && currentOptions.length > 0 && (
+                        <div className={`transition-all duration-300 ease-in-out bg-white border-t rounded-t-3xl shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] z-20 ${isOptionsMinimized ? 'h-16 overflow-hidden' : 'h-auto'}`}>
+                            
+                            {/* 控制列 */}
+                            <div className="flex justify-between items-center px-4 py-3 border-b bg-gray-50/50 cursor-pointer" onClick={() => setIsOptionsMinimized(!isOptionsMinimized)}>
+                                <span className="text-xs text-gray-400 font-bold tracking-wider">
+                                    YOUR REPLY {isOptionsMinimized && "(Tap to open)"}
+                                </span>
+                                <div className="flex items-center space-x-3">
+                                    {!isOptionsMinimized && (
+                                        <button 
+                                            onClick={(e) => { e.stopPropagation(); setShowHints(!showHints); }}
+                                            className="text-xs flex items-center text-blue-500 hover:text-blue-700 font-semibold px-2 py-1 rounded hover:bg-blue-50"
+                                        >
+                                            <i className="far fa-lightbulb mr-1"></i> {showHints ? 'Hide Hints' : 'Need Hints?'}
+                                        </button>
+                                    )}
+                                    <button className="text-gray-400 hover:text-gray-600 transition-colors">
+                                        <i className={`fas ${isOptionsMinimized ? 'fa-chevron-up' : 'fa-chevron-down'}`}></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* 選項內容 */}
+                            {!isOptionsMinimized && (
+                                <div className="p-4">
+                                    {showHints && (
+                                        <div className="mb-3 p-3 bg-yellow-50 rounded-xl border border-yellow-100 text-sm text-yellow-800 slide-in-from-bottom-2 animate-in">
+                                            <div className="font-bold mb-1 text-xs uppercase text-yellow-600">Keywords:</div>
+                                            <div className="flex flex-wrap gap-1">
+                                                {currentQuestion.vocab.map((v, i) => (
+                                                    <span key={i} className="bg-white px-2 py-0.5 rounded border border-yellow-200 text-xs">{v}</span>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    <div className="grid grid-cols-1 gap-2 max-h-60 overflow-y-auto">
+                                        {currentOptions.map((opt) => (
+                                            <button
+                                                key={opt.id}
+                                                onClick={() => handleAnswer(opt.id)}
+                                                className="w-full text-left px-4 py-3 rounded-xl border-2 border-gray-100 hover:border-blue-500 hover:bg-blue-50 transition-all group flex items-center"
+                                            >
+                                                <span className="w-6 h-6 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center text-xs font-bold mr-3 group-hover:bg-blue-500 group-hover:text-white transition-colors shrink-0">
+                                                    {opt.id}
+                                                </span>
+                                                <span className="text-gray-700 font-medium text-sm group-hover:text-blue-700">{opt.text}</span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
